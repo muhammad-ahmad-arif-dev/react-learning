@@ -9,6 +9,8 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import './App.css'
 
 window.axios = axios;
+// axios.post('/api/reset');
+// to reset the website to some default values
 
 function App() {
   const [cart, setCart] = useState([]);
