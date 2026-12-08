@@ -1,5 +1,6 @@
 import { it, expect, describe, vi, beforeEach } from 'vitest';
 import { render, screen, within } from '@testing-library/react'
+import { userEvent } from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import axios from 'axios';
 import { HomePage } from './HomePage';
@@ -9,6 +10,7 @@ vi.mock('axios');
 describe('HomePage component', () => {
 
   let loadCart;
+  let user;
 
   beforeEach(() => {
     loadCart = vi.fn();
@@ -42,6 +44,8 @@ describe('HomePage component', () => {
       }
     });
 
+    user = userEvent.setup();
+
   });
 
   it('displays the products correctly', async () => {
@@ -64,4 +68,40 @@ describe('HomePage component', () => {
       .getByText('Intermediate Size Basketball')
     ).toBeInTheDocument();
   });
+
+  it('adds a product to the cart on clicking "Add to Cart" button', async () => {
+    render(
+      <MemoryRouter>
+        <HomePage cart={[]} loadCart={loadCart} />
+      </MemoryRouter>
+    );
+    const productContainers = await screen.findAllByTestId('product-container');
+    expect(productContainers.length).toBe(2);
+
+    const quantitySelector1 = await within(productContainers[0]).getByTestId('quantity-select');
+    await user.selectOptions(quantitySelector1, '2');
+
+    const quantitySelector2 = await within(productContainers[1]).getByTestId('quantity-select');
+    await user.selectOptions(quantitySelector2, '3');
+
+    const addToCartButton1 = await within(productContainers[0]).getByTestId('add-to-cart-button');
+    await user.click(addToCartButton1);
+
+    const addToCartButton2 = await within(productContainers[1]).getByTestId('add-to-cart-button');
+    await user.click(addToCartButton2);
+
+    expect(axios.post).toHaveBeenNthCalledWith(1, '/api/cart-items', {
+      productId: 'e43638ce-6aa0-4b85-b27f-e1d07eb678c6',
+      quantity: 2
+    });
+
+    expect(axios.post).toHaveBeenNthCalledWith(2, '/api/cart-items', {
+      productId: '15b6fc6f-327a-4ec4-896f-486349e85a3d',
+      quantity: 3
+    });
+
+    expect(loadCart).toHaveBeenCalledTimes(2);
+
+  });
+
 });
