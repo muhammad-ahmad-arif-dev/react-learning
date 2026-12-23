@@ -1,19 +1,38 @@
 import dayjs from 'dayjs';
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Chatbot } from 'supersimpledev';
 import './ChatInput.css';
 import LoadingSpinner from '../assets/loading-spinner.gif';
 
-export function ChatInput({ chatMessages, setChatMessages }) {
+type ChatMessages = {
+    id: string;
+    message: ReactNode;
+    sender: string;
+    time?: number;
+  }[];
+
+type ChatInputProps = {
+  chatMessages: ChatMessages;
+  setChatMessages: (chatMessages: ChatMessages) => void;
+}
+
+// type Event = {
+//   target: {
+//     value: string;
+//   };
+//   key: string;
+// };
+
+export function ChatInput({ chatMessages, setChatMessages }: ChatInputProps) {
   const [inputText, setInputText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  
-  function saveInputText(event) {
+
+  function saveInputText(event: {target: {value: string}}) { 
     setInputText(event.target.value);
   }
 
   async function sendMessage() {
-    
+
 
     const newChatMessages = [
       ...chatMessages,
@@ -27,13 +46,13 @@ export function ChatInput({ chatMessages, setChatMessages }) {
 
     setChatMessages([
       ...newChatMessages,
-      { 
+      {
         message: <img src={LoadingSpinner} className="loading-spinner" />,
         sender: 'robot',
         id: crypto.randomUUID(),
       }
     ]);
-        
+
     setInputText('');
 
     setIsLoading(true);
@@ -49,15 +68,15 @@ export function ChatInput({ chatMessages, setChatMessages }) {
         time: dayjs().valueOf()
       }
     ]);
-    
+
     setIsLoading(false);
 
   }
-  
 
-  function keyPressed(event) {
+
+  function keyPressed(event: {key: string}) {
     if (event.key === 'Enter') {
-        sendMessage();  
+      sendMessage();
     }
     if (event.key === 'Escape') {
       setInputText('');
@@ -72,19 +91,19 @@ export function ChatInput({ chatMessages, setChatMessages }) {
     <div
       className="chat-input-container"
     >
-      <input 
+      <input
         className="chat-input"
-        placeholder="Send a message to Chatbot" 
-        size="30"
-        onChange= {saveInputText}
-        value= {inputText}
-        onKeyDown= {keyPressed}
-        disabled = {isLoading}
+        placeholder="Send a message to Chatbot"
+        size={30}
+        onChange={saveInputText}
+        value={inputText}
+        onKeyDown={keyPressed}
+        disabled={isLoading}
       />
       <button
         onClick={sendMessage}
         className="send-button"
-        disabled = {isLoading || inputText === ''}
+        disabled={isLoading || inputText === ''}
       >Send</button>
       <button
         onClick={clearMessages}
